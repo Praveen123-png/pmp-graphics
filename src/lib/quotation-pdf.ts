@@ -136,7 +136,8 @@ export async function generateQuotationPdf(form: QuotationInput) {
 
   //  COMPANY HEADER
 
-  function drawHeader() {
+  // function drawHeader() {
+  function drawHeader(firstPage = true) {
     doc.addImage(logo, "PNG", left, 36, 145, 68);
 
     text(COMPANY.owner, right, 43, {
@@ -160,6 +161,12 @@ export async function generateQuotationPdf(form: QuotationInput) {
     });
 
     line(left, 119, right, 119, GREEN);
+
+    // Additional pages only need the company header
+    if (!firstPage) {
+      y = 139;
+      return;
+    }
 
     // Product categories
     doc.setFillColor(...DARK);
@@ -223,21 +230,26 @@ export async function generateQuotationPdf(form: QuotationInput) {
   }
 
   //  NEW PAGE
+  // function addPage() {
+  //   doc.addPage();
+
+  //   drawHeader();
+
+  //   text(form.quotationNo, left, y + 10, {
+  //     bold: true,
+  //   });
+
+  //   text(formatDate(form.date), right, y + 10, {
+  //     align: "right",
+  //   });
+
+  //   y += 25;
+  // }
 
   function addPage() {
     doc.addPage();
 
-    drawHeader();
-
-    text(form.quotationNo, left, y + 10, {
-      bold: true,
-    });
-
-    text(formatDate(form.date), right, y + 10, {
-      align: "right",
-    });
-
-    y += 25;
+    drawHeader(false);
   }
 
   function ensureSpace(height: number) {
@@ -378,6 +390,11 @@ export async function generateQuotationPdf(form: QuotationInput) {
 
     doc.setFillColor(...GREEN);
     doc.rect(left, y, width, height, "F");
+
+    // Vertical column borders in the table header
+    columns.slice(1, -1).forEach((x) => {
+      line(x, y, x, y + height, WHITE);
+    });
 
     const headers = [
       "S.No.",
